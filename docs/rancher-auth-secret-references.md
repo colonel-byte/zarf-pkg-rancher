@@ -48,7 +48,7 @@ metadata:
   namespace: cattle-global-data
 type: Opaque
 stringData:
-  clientsecret: "###ZARF_VAR_OIDC_CLIENT_SECRET###"
+  clientsecret: "{{ .Values.clientSecret }}"
 ---
 apiVersion: management.cattle.io/v3
 kind: AuthConfig
@@ -83,7 +83,7 @@ Each has the same two components. `authconfig` is required; `secret` is not, and
 # Secret from this package, value passed at deploy time
 zarf package create app-rancher-auth-keycloak --confirm
 zarf package deploy zarf-package-app-rancher-auth-keycloak-amd64-1.0.0.tar.zst \
-  --set OIDC_CLIENT_SECRET=<secret>
+  --set-values clientSecret=<secret>
 
 # Secret from somewhere else
 kubectl -n cattle-global-data create secret generic keycloakoidcconfig-clientsecret \
@@ -200,7 +200,7 @@ A typo in a secret name or a data key does not fail the deploy. It fails the fir
 # ok: 3 packages, 3 AuthConfig manifests, all references resolve
 ```
 
-That the reference matches the derived name, that the Secret exists in the same package, that it carries exactly one key, and that the key is the lowercased field name. It also substitutes each package's own variable defaults and re-parses, so an unquoted `###ZARF_VAR_...###` that renders to invalid YAML - `port:` and `tls:` are both unquoted so they come out as an integer and a boolean - fails here rather than at deploy.
+That the reference matches the derived name, that the Secret exists in the same package, that it carries exactly one key, and that the key is the lowercased field name. It also substitutes each package's own value defaults and re-parses, so an unquoted `{{ .Values.... }}` that renders to invalid YAML - `port:` and `tls:` are both unquoted so they come out as an integer and a boolean - fails here rather than at deploy.
 
 ## Four things that will cost you time
 

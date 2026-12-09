@@ -23,19 +23,19 @@ Deselect `secret` and the client secret comes from wherever you want - `kubectl 
 
 ```bash
 zarf package deploy zarf-package-app-rancher-auth-keycloak-amd64-1.0.0.tar.zst \
-  --set OIDC_CLIENT_SECRET=<the secret from Keycloak's client credentials tab>
+  --set-values clientSecret=<the secret from Keycloak's client credentials tab>
 ```
 
-| Variable             | Prompted | Meaning                                                              |
-| -------------------- | -------- | -------------------------------------------------------------------- |
-| `RANCHER_HOSTNAME`   | yes      | FQDN the Rancher ingress answers on; becomes `rancherUrl`            |
-| `OIDC_ISSUER`        | yes      | realm issuer URL, e.g. `https://keycloak.example.com/realms/example` |
-| `OIDC_CLIENT_ID`     | no       | the Keycloak client ID, default `rancher`                            |
-| `OIDC_CLIENT_SECRET` | no       | `secret` component only; pass with `--set`                           |
+| Value             | Required | Meaning                                                              |
+| ----------------- | -------- | -------------------------------------------------------------------- |
+| `rancherHostname` | yes      | FQDN the Rancher ingress answers on; becomes `rancherUrl`            |
+| `issuer`          | yes      | realm issuer URL, e.g. `https://keycloak.example.com/realms/example` |
+| `clientId`        | no       | the Keycloak client ID, default `rancher`                            |
+| `clientSecret`    | no       | `secret` component only; pass with `--set-values`                    |
 
-`OIDC_CLIENT_SECRET` is deliberately not prompted. Zarf prompts per package, not per selected component, so prompting would demand a password that an out-of-band deploy does not need.
+Nothing is prompted; the required values default to empty in [`values.yaml`](values.yaml), so pass them with `--set-values` or a `--values` file. `clientSecret` stays empty on purpose: an out-of-band deploy that deselects `secret` does not need a password.
 
-The five endpoint fields are built from `OIDC_ISSUER` using Keycloak's standard `/protocol/openid-connect/...` layout, so there is nothing else to set. In Keycloak, the client needs `https://<RANCHER_HOSTNAME>/verify-auth` as a valid redirect URI and a `groups` claim mapper if you want group membership.
+The five endpoint fields are built from `issuer` using Keycloak's standard `/protocol/openid-connect/...` layout, so there is nothing else to set. In Keycloak, the client needs `https://<rancherHostname>/verify-auth` as a valid redirect URI and a `groups` claim mapper if you want group membership.
 
 ## Keycloak behind an internal CA
 

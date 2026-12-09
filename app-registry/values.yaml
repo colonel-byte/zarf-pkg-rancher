@@ -1,0 +1,16 @@
+---
+# Deploy-time inputs, overridden with `--set-values key=value` or a `--values` file.
+# Zarf no longer prompts for them, so set hostname explicitly on every deploy.
+
+# FQDN that downstream clusters will pull from.
+hostname: ""
+
+# nginx flavor only: the ingress class of the controller already on the cluster.
+ingressClass: nginx
+
+# nginx flavor only: a TLS secret in the zarf-registry-external namespace.
+tlsSecret: tls-zarf-registry
+
+# gateway-api and istio flavors only: the Gateway to attach to, and its namespace.
+gatewayName: ""
+gatewayNamespace: ""

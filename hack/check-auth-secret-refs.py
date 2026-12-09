@@ -10,15 +10,16 @@ on. This asserts the three things Rancher's ReadFromSecret needs, offline:
     data map instead of looking the key up
   - the key is the lowercased field name, which is what ReadFromSecret looks for
 
-It also substitutes the package's own variable defaults and re-parses, so an unquoted
-`###ZARF_VAR_...###` that renders to invalid YAML fails here rather than at deploy, and it
-requires a `pattern` on every variable that renders unquoted: those fields are decoded as a
-bool or an int by Rancher, and a bad `--set` otherwise stores a string that fails at login
-rather than at deploy.
+It also substitutes the package's own value defaults and re-parses, so an unquoted
+`{{ .Values.... }}` that renders to invalid YAML fails here rather than at deploy, and it
+requires a non-string type in values.schema.json for every value that renders unquoted:
+those fields are decoded as a bool or an int by Rancher, and a bad `--set-values`
+otherwise stores a string that fails at login rather than at deploy.
 
 Exits non-zero on the first failure. Run it before `zarf package create`.
 """
 
+import json
 import pathlib
 import re
 import sys
@@ -36,28 +37,36 @@ SECRET_FIELDS = {
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 
-VARIABLE = re.compile(r"###ZARF_VAR_([A-Z0-9_]+)###")
+VARIABLE = re.compile(r"\{\{\s*\.Values\.([A-Za-z0-9_]+)\s*\}\}")
+
+
+def render(value):
+    """A value as Go templating writes it into the manifest."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    # A placeholder for the empty defaults, so an unquoted field is still exercised.
+    return str(value) or "x"
 
 
 def defaults(package_dir):
-    """The package's own variable defaults, which is what Zarf templates with."""
-    package = yaml.safe_load((package_dir / "zarf.yaml").read_text())
-    # A placeholder for the empty defaults, so an unquoted field is still exercised.
-    return {v["name"]: v.get("default") or "x" for v in package["variables"]}
+    """The package's own value defaults, which is what Zarf templates with."""
+    return yaml.safe_load((package_dir / "values.yaml").read_text())
 
 
 def unguarded(package_dir):
-    """Variables used outside quotes in a manifest but carrying no `pattern` in zarf.yaml."""
-    package = yaml.safe_load((package_dir / "zarf.yaml").read_text())
-    guarded = {v["name"] for v in package["variables"] if v.get("pattern")}
+    """Values used outside quotes in a manifest but untyped in values.schema.json."""
+    schema_path = package_dir / "values.schema.json"
+    props = json.loads(schema_path.read_text())["properties"] if schema_path.exists() else {}
+    guarded = {name for name, prop in props.items() if prop.get("type") not in (None, "string")}
 
     found = set()
     for path in sorted((package_dir / "manifests").glob("*.yaml")):
         for line in path.read_text().splitlines():
             # An unquoted substitution is one whose line has no quote before it.
             key, _, value = line.partition(": ")
-            if value.startswith("###ZARF_VAR_") and value.endswith("###"):
-                found.add(value.strip("#").removeprefix("ZARF_VAR_"))
+            match = VARIABLE.fullmatch(value)
+            if match:
+                found.add(match.group(1))
 
     return sorted(found - guarded)
 
@@ -69,8 +78,8 @@ def load(path):
     def substitute(match):
         name = match.group(1)
         if name not in values:
-            sys.exit(f"{path.name}: ###ZARF_VAR_{name}### is not declared in zarf.yaml")
-        return values[name]
+            sys.exit(f"{path.name}: .Values.{name} is not declared in values.yaml")
+        return render(values[name])
 
     text = VARIABLE.sub(substitute, path.read_text())
     try:
@@ -89,7 +98,7 @@ def check(package_dir, errors):
         sys.exit(f"no AuthConfig manifest found in {package_dir}")
 
     for name in unguarded(package_dir):
-        errors.append(f"{package_dir.name}: {name} renders unquoted but has no `pattern` in zarf.yaml")
+        errors.append(f"{package_dir.name}: {name} renders unquoted but has no non-string type in values.schema.json")
 
     for path, config in configs:
         for field, key in SECRET_FIELDS.items():

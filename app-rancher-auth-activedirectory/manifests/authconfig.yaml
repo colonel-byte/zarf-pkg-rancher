@@ -13,20 +13,20 @@ enabled: true
 # Rancher's own secret-reference form. ReadFromSecret reads the
 # `serviceaccountpassword` key out of this Secret; the plaintext is never in this file.
 serviceAccountPassword: cattle-global-data:activedirectoryconfig-serviceaccountpassword
-serviceAccountUsername: "###ZARF_VAR_AD_SERVICE_ACCOUNT_USERNAME###"
+serviceAccountUsername: "{{ .Values.serviceAccountUsername }}"
 
-# shortcut: one server, because a Zarf variable substitutes a string and not a YAML list.
+# shortcut: one server, because this templates a single string value, not a YAML list.
 # Add entries here by hand for more than one domain controller.
 servers:
-  - "###ZARF_VAR_AD_SERVERS###"
-port: ###ZARF_VAR_AD_PORT###
-tls: ###ZARF_VAR_AD_TLS###
-starttls: ###ZARF_VAR_AD_STARTTLS###
-connectionTimeout: ###ZARF_VAR_AD_CONNECTION_TIMEOUT###
+  - "{{ .Values.servers }}"
+port: {{ .Values.port }}
+tls: {{ .Values.tls }}
+starttls: {{ .Values.starttls }}
+connectionTimeout: {{ .Values.connectionTimeout }}
 
-userSearchBase: "###ZARF_VAR_AD_USER_SEARCH_BASE###"
-groupSearchBase: "###ZARF_VAR_AD_GROUP_SEARCH_BASE###"
-defaultLoginDomain: "###ZARF_VAR_AD_DEFAULT_LOGIN_DOMAIN###"
+userSearchBase: "{{ .Values.userSearchBase }}"
+groupSearchBase: "{{ .Values.groupSearchBase }}"
+defaultLoginDomain: "{{ .Values.defaultLoginDomain }}"
 
 # Rancher's Active Directory defaults, as literals. userAccountControl plus the
 # bitmask of 2 is how AD marks an account disabled.

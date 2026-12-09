@@ -1,0 +1,9 @@
+---
+# Deploy-time inputs, overridden with `--set-values key=value` or a `--values` file.
+# Zarf no longer prompts for them, so set hostname explicitly on every deploy.
+
+# FQDN the Rancher ingress answers on.
+hostname: ""
+
+# Ingress class of the controller already on the cluster.
+ingressClass: nginx

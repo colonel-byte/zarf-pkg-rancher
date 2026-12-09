@@ -8,10 +8,10 @@ spec:
   # The Gateway is infrastructure owned elsewhere, so this attaches to one rather
   # than creating it. Its `allowedRoutes` has to admit this namespace.
   parentRefs:
-    - name: ###ZARF_VAR_GATEWAY_NAME###
-      namespace: ###ZARF_VAR_GATEWAY_NAMESPACE###
+    - name: {{ .Values.gatewayName }}
+      namespace: {{ .Values.gatewayNamespace }}
   hostnames:
-    - ###ZARF_VAR_REGISTRY_HOSTNAME###
+    - {{ .Values.hostname }}
   rules:
     - matches:
         - path:

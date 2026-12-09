@@ -1,0 +1,35 @@
+---
+# Deploy-time inputs, overridden with `--set-values key=value` or a `--values` file.
+# Zarf no longer prompts for them, so set the empty required ones on every deploy.
+
+# Domain controller hostname or IP.
+servers: ""
+
+# UPN or DN of the bind user, e.g. bind@example.com
+serviceAccountUsername: ""
+
+# Base DN to search users under.
+userSearchBase: ""
+
+# LDAP port.
+port: 389
+
+# true to use LDAPS on the port above.
+tls: false
+
+# true to upgrade the plain port with STARTTLS instead; ignored when tls is true.
+starttls: false
+
+# LDAP dial and operation timeout, in milliseconds.
+connectionTimeout: 5000
+
+# Base DN to search groups under; Rancher falls back to the user search base when empty.
+groupSearchBase: ""
+
+# NetBIOS domain prepended to bare usernames at login.
+defaultLoginDomain: ""
+
+# secret component only: password of the bind user. Empty here because the `secret`
+# component is optional and an out-of-band deploy does not need it. Pass it with
+# --set-values; note v1beta1 values are not masked in logs.
+serviceAccountPassword: ""

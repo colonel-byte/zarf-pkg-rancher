@@ -6,9 +6,9 @@ metadata:
   namespace: zarf-registry-external
 spec:
   hosts:
-    - ###ZARF_VAR_REGISTRY_HOSTNAME###
+    - {{ .Values.hostname }}
   gateways:
-    - ###ZARF_VAR_GATEWAY_NAMESPACE###/###ZARF_VAR_GATEWAY_NAME###
+    - "{{ .Values.gatewayNamespace }}/{{ .Values.gatewayName }}"
   http:
     - match:
         - uri:

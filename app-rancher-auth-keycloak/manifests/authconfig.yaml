@@ -17,16 +17,16 @@ enabled: true
 # on, so no controller rewrites this field and there is nothing for GitOps to fight.
 clientSecret: cattle-global-data:keycloakoidcconfig-clientsecret
 
-clientId: "###ZARF_VAR_OIDC_CLIENT_ID###"
-issuer: "###ZARF_VAR_OIDC_ISSUER###"
-rancherUrl: "https://###ZARF_VAR_RANCHER_HOSTNAME###/verify-auth"
+clientId: "{{ .Values.clientId }}"
+issuer: "{{ .Values.issuer }}"
+rancherUrl: "https://{{ .Values.rancherHostname }}/verify-auth"
 
 # Keycloak's standard endpoint layout under the realm issuer.
-authEndpoint: "###ZARF_VAR_OIDC_ISSUER###/protocol/openid-connect/auth"
-tokenEndpoint: "###ZARF_VAR_OIDC_ISSUER###/protocol/openid-connect/token"
-userInfoEndpoint: "###ZARF_VAR_OIDC_ISSUER###/protocol/openid-connect/userinfo"
-jwksUrl: "###ZARF_VAR_OIDC_ISSUER###/protocol/openid-connect/certs"
-endSessionEndpoint: "###ZARF_VAR_OIDC_ISSUER###/protocol/openid-connect/logout"
+authEndpoint: "{{ .Values.issuer }}/protocol/openid-connect/auth"
+tokenEndpoint: "{{ .Values.issuer }}/protocol/openid-connect/token"
+userInfoEndpoint: "{{ .Values.issuer }}/protocol/openid-connect/userinfo"
+jwksUrl: "{{ .Values.issuer }}/protocol/openid-connect/certs"
+endSessionEndpoint: "{{ .Values.issuer }}/protocol/openid-connect/logout"
 
 scope: "openid profile email"
 groupSearchEnabled: true

@@ -13,22 +13,22 @@ enabled: true
 # Rancher's own secret-reference form. ReadFromSecret reads the
 # `serviceaccountpassword` key out of this Secret; the plaintext is never in this file.
 serviceAccountPassword: cattle-global-data:openldapconfig-serviceaccountpassword
-serviceAccountDistinguishedName: "###ZARF_VAR_LDAP_SERVICE_ACCOUNT_DN###"
+serviceAccountDistinguishedName: "{{ .Values.serviceAccountDn }}"
 
-# shortcut: one server, because a Zarf variable substitutes a string and not a YAML list.
+# shortcut: one server, because this templates a single string value, not a YAML list.
 # Add entries here by hand for a redundant directory.
 servers:
-  - "###ZARF_VAR_LDAP_SERVERS###"
-port: ###ZARF_VAR_LDAP_PORT###
-tls: ###ZARF_VAR_LDAP_TLS###
-starttls: ###ZARF_VAR_LDAP_STARTTLS###
-connectionTimeout: ###ZARF_VAR_LDAP_CONNECTION_TIMEOUT###
+  - "{{ .Values.servers }}"
+port: {{ .Values.port }}
+tls: {{ .Values.tls }}
+starttls: {{ .Values.starttls }}
+connectionTimeout: {{ .Values.connectionTimeout }}
 
-userSearchBase: "###ZARF_VAR_LDAP_USER_SEARCH_BASE###"
-groupSearchBase: "###ZARF_VAR_LDAP_GROUP_SEARCH_BASE###"
+userSearchBase: "{{ .Values.userSearchBase }}"
+groupSearchBase: "{{ .Values.groupSearchBase }}"
 
 # Rancher's OpenLDAP defaults, as literals. Edit here for a schema that differs;
-# templating all of them would be a lot of variables nobody sets.
+# templating all of them would be a lot of values nobody sets.
 userObjectClass: inetOrgPerson
 userLoginAttribute: uid
 userNameAttribute: cn

@@ -9,13 +9,13 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-body-size: "0"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
 spec:
-  ingressClassName: ###ZARF_VAR_REGISTRY_INGRESS_CLASS###
+  ingressClassName: {{ .Values.ingressClass }}
   tls:
     - hosts:
-        - ###ZARF_VAR_REGISTRY_HOSTNAME###
-      secretName: ###ZARF_VAR_REGISTRY_TLS_SECRET###
+        - {{ .Values.hostname }}
+      secretName: {{ .Values.tlsSecret }}
   rules:
-    - host: ###ZARF_VAR_REGISTRY_HOSTNAME###
+    - host: {{ .Values.hostname }}
       http:
         paths:
           - path: /v2/

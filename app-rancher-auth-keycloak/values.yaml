@@ -1,0 +1,17 @@
+---
+# Deploy-time inputs, overridden with `--set-values key=value` or a `--values` file.
+# Zarf no longer prompts for them, so set the empty required ones on every deploy.
+
+# FQDN the Rancher ingress answers on, used to build rancherUrl.
+rancherHostname: ""
+
+# Realm issuer URL, e.g. https://keycloak.example.com/realms/example
+issuer: ""
+
+# The Keycloak client ID.
+clientId: rancher
+
+# secret component only: the Keycloak client secret. Empty here because the `secret`
+# component is optional and an out-of-band deploy does not need it. Pass it with
+# --set-values; note v1beta1 values are not masked in logs.
+clientSecret: ""

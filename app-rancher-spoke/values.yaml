@@ -1,0 +1,10 @@
+---
+# Deploy-time inputs for the `register` component only, passed with `--set-values`:
+# a mirror-only run does not need an import URL, so neither carries a real default.
+# importUrl carries the cluster token; v1beta1 values are not masked in logs.
+
+# The hub's import URL, https://<hub>/v3/import/<token>_<cluster>.yaml
+importUrl: ""
+
+# Extra curl options, e.g. --cacert /etc/ssl/hub-ca.pem or -k
+importCurlOpts: ""

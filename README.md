@@ -1,6 +1,6 @@
 # zarf-app-rancher
 
-Rancher 2.15.2 as Zarf packages, for a cluster with no route to the internet.
+Rancher 2.16.0 as Zarf packages, for a cluster with no route to the internet.
 
 Start with [`docs/using-this-repo.md`](docs/using-this-repo.md) for the end-to-end path; this page is the reference.
 
@@ -10,25 +10,25 @@ One directory per package:
 
 | Directory                           | Images | What it carries                                                      |
 | ----------------------------------- | ------ | -------------------------------------------------------------------- |
-| `app-rancher/`                      | 6      | the chart, and the images Rancher itself runs                        |
+| `app-rancher/`                      | 7      | the chart, and the images Rancher itself runs                        |
 | `app-registry/`                     | 1      | a pull-only external route to the Zarf registry (3 flavors)          |
 | `app-rancher-auth-keycloak/`        | -      | Keycloak OIDC as a Rancher auth provider                             |
 | `app-rancher-auth-openldap/`        | -      | OpenLDAP as a Rancher auth provider                                  |
 | `app-rancher-auth-activedirectory/` | -      | Active Directory as a Rancher auth provider                          |
 | `app-rancher-spoke/`                | 12     | joins an existing cluster to the hub, and the images it then pulls   |
-| `mirror-rancher-provisioning/`      | 53     | node agents, RKE2/K3s runtime, upgrade controllers, CAPI             |
-| `mirror-rancher-cni/`               | 34     | Calico, Cilium, multus, whereabouts, flannel                         |
-| `mirror-rancher-longhorn/`          | 26     | Longhorn and its CSI sidecars                                        |
+| `mirror-rancher-provisioning/`      | 55     | node agents, RKE2/K3s runtime, upgrade controllers, CAPI             |
+| `mirror-rancher-cni/`               | 33     | Calico, Cilium, multus, whereabouts, flannel                         |
+| `mirror-rancher-longhorn/`          | 28     | Longhorn and its CSI sidecars                                        |
 | `mirror-rancher-observability/`     | 22     | the monitoring and logging charts                                    |
-| `mirror-rancher-cloudprovider/`     | 13     | AKS/EKS/GKE operators, vSphere, Harvester, kube-vip                  |
-| `mirror-rancher-security/`          | 11     | NeuVector, CIS scans, compliance operator                            |
-| `mirror-rancher-support/`           | 9      | backup-restore, SCC, supportability-review, Elemental                |
+| `mirror-rancher-cloudprovider/`     | 15     | AKS/EKS/GKE operators, vSphere, Harvester, kube-vip                  |
+| `mirror-rancher-security/`          | 2      | NeuVector, CIS scans, compliance operator                            |
+| `mirror-rancher-support/`           | 4      | backup-restore, SCC, supportability-review, Elemental                |
 | `hack/split-images.py`              | -      | generates all seven `mirror-*` packages, retags the hand-written two |
 | `hack/check-auth-secret-refs.py`    | -      | checks the auth packages' secret references, offline                 |
 | `schema/`                           | -      | the `PackagePrerequisites` schema, one copy shared by all            |
 | `docs/`                             | -      | the end-to-end guide                                                 |
 
-Every package's `documentation.schema` points at `../schema/`, so the schema lives once and is still packaged into each tarball: Zarf resolves a documentation path that climbs out of the package directory, and `zarf package inspect documentation` extracts the document and its schema side by side. The `$schema` line inside each `docs/prerequisites.yaml` is `../../schema/...` - that one is for the editor you write the file in, and does not resolve against the flat extracted copy.
+Every package's `attachments.schema` points at `../schema/`, so the schema lives once and is still packaged into each tarball: Zarf resolves an attachment path that climbs out of the package directory, and `zarf package inspect documentation` extracts the document and its schema side by side. The `$schema` line inside each `docs/prerequisites.yaml` is `../../schema/...` - that one is for the editor you write the file in, and does not resolve against the flat extracted copy.
 
 ## Build
 
@@ -39,12 +39,12 @@ zarf package create app-rancher-spoke --confirm
 zarf package create mirror-rancher-provisioning --confirm
 ```
 
-These are not small. `mirror-rancher-support` is the lightest at 9 images and builds to **811 MB**; budget accordingly before pulling all 178.
+These are not small; budget accordingly before pulling all 169 images.
 
 Only `app-rancher`, `app-rancher-spoke`, `app-registry` and the three `app-rancher-auth-*` packages are hand-written. The seven `mirror-*` packages are generated whole. Either way a new Rancher release is one command:
 
 ```bash
-./hack/split-images.py 2.15.3
+./hack/split-images.py 2.16.1
 ```
 
 It fetches that release's `rancher-images.txt`, partitions it across the eight groups, rewrites each generated `zarf.yaml`, `docs/prerequisites.yaml` and `README.md`, and syncs `app-rancher`'s and `app-rancher-spoke`'s version strings and image tags in place rather than leaving the hand-written packages behind at the old release. The spoke is not a group - it carries images the groups own, and a group for it would steal them - so it is synced against the whole list, and a repo with several tags in one release (`kuberlr-kubectl`, the per-minor upgrade images) is resolved by Kubernetes minor and otherwise handed back to a human. It prints every tag it moved. A version string whose line stopped matching is a hard failure too, not a silent no-op. **An image matching no group makes it exit non-zero** rather than fall into a catch-all - that is how a chart added in the next release announces itself, instead of silently landing in whichever package sorted first. The group table at the top of the script is the only part a human maintains.
@@ -52,12 +52,12 @@ It fetches that release's `rancher-images.txt`, partitions it across the eight g
 ## Deploy
 
 ```bash
-zarf package deploy zarf-package-app-rancher-amd64-2.15.2.tar.zst
+zarf package deploy zarf-package-app-rancher-amd64-2.16.0.tar.zst
 ```
 
-Before that, the cluster needs a `tls-rancher-ingress` secret in `cattle-system` (and `tls-ca` if you set `privateCA`), because this package uses `ingress.tls.source=secret` - which is what keeps cert-manager out of the air gap entirely. It also needs an ingress controller, and a Kubernetes version **below 1.37.0**, which is what the chart's own `kubeVersion: < 1.37.0-0` enforces.
+Before that, the cluster needs a `tls-rancher-ingress` secret in `cattle-system` (and `tls-ca` if you set `privateCA`), because this package uses `ingress.tls.source=secret` - which is what keeps cert-manager out of the air gap entirely. It also needs an ingress controller, and a Kubernetes version **below 1.38.0**, which is what the chart's own `kubeVersion: < 1.38.0-0` enforces.
 
-`RANCHER_HOSTNAME` and `RANCHER_INGRESS_CLASS` are prompted at deploy time.
+Nothing is prompted at deploy time: set `hostname` (and `ingressClass`, if not nginx) with `--set-values hostname=rancher.example.com` or a `--values` file.
 
 ## Auth providers
 
@@ -65,7 +65,7 @@ Three more packages configure Rancher's auth providers declaratively, one per pr
 
 ```bash
 zarf package deploy zarf-package-app-rancher-auth-keycloak-amd64-1.0.0.tar.zst \
-  --set OIDC_CLIENT_SECRET=<secret>
+  --set-values clientSecret=<secret>
 ```
 
 The field that makes this look impossible - `AuthConfig` has no `secretKeyRef`, so `clientSecret` and `serviceAccountPassword` read like they have to be plaintext in git - has an undocumented reference form that Rancher itself writes: `cattle-global-data:<derived secret name>`. [`docs/rancher-auth-secret-references.md`](docs/rancher-auth-secret-references.md) is why that works, what the derived names are, and the four gotchas worth knowing before you ship it. Each package's `secret` component is optional, so the Secret can come from SOPS, sealed-secrets or Ansible instead with no change to the AuthConfig.
@@ -75,19 +75,19 @@ The field that makes this look impossible - `AuthConfig` has no `secretKeyRef`, 
 The `mirror-*` packages belong in the registry your *downstream* clusters can reach - not Zarf's internal nodeport registry, which only the management cluster's kubelets can see:
 
 ```bash
-zarf package mirror-resources zarf-package-mirror-rancher-provisioning-amd64-2.15.2.tar.zst \
+zarf package mirror-resources zarf-package-mirror-rancher-provisioning-amd64-2.16.0.tar.zst \
   --components common,k8s-1-35 \
   --registry-url registry.example.com --registry-push-username <user>
 ```
 
-Then point Rancher's `systemDefaultRegistry` at that same address. Inside `mirror-rancher-provisioning`, the per-minor components (`k8s-1-34`, `k8s-1-35`, `k8s-1-36`) hold the images tagged per Kubernetes version - `rke2-runtime` and `hardened-kubernetes` among them, the heavy ones. Selecting only the minors you actually provision is the largest single saving in the whole set.
+Then point Rancher's `systemDefaultRegistry` at that same address. Inside `mirror-rancher-provisioning`, the per-minor components (`k8s-1-35`, `k8s-1-36`, `k8s-1-37`) hold the images tagged per Kubernetes version - `rke2-runtime` and `hardened-kubernetes` among them, the heavy ones. Selecting only the minors you actually provision is the largest single saving in the whole set.
 
 ## Check a cluster before deploying
 
-Every package ships a `PackagePrerequisites` document under its `prerequisites` documentation key, extractable without deploying anything:
+Every package ships a `PackagePrerequisites` document under its `prerequisites` attachments key, extractable without deploying anything:
 
 ```bash
-zarf package inspect documentation zarf-package-app-rancher-amd64-2.15.2.tar.zst
+zarf package inspect documentation zarf-package-app-rancher-amd64-2.16.0.tar.zst
 ```
 
 ```yaml
@@ -95,7 +95,7 @@ zarf package inspect documentation zarf-package-app-rancher-amd64-2.15.2.tar.zst
   ansible.builtin.include_role:
     name: colonel_byte.zarf.prerequisites
   vars:
-    zarf_package: /srv/staging/zarf-package-app-rancher-amd64-2.15.2.tar.zst
+    zarf_package: /srv/staging/zarf-package-app-rancher-amd64-2.16.0.tar.zst
     zarf_kubeconfig: /etc/rancher/rke2/rke2.yaml
 ```
 

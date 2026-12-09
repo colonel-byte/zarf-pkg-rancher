@@ -1,40 +1,40 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/zarf-dev/zarf/main/zarf.schema.json
+apiVersion: zarf.dev/v1beta1
 kind: ZarfPackageConfig
 metadata:
   name: app-rancher
   description: Rancher management server (air-gapped HA)
-  version: "2.15.2"
+  version: "2.16.0"
 
-documentation:
+attachments:
   prerequisites: docs/prerequisites.yaml
   # Packaged too, so the document can be validated where the tarball is opened.
   schema: ../schema/zarf-v1alpha1-package-prerequisites-schema.json
 
-variables:
-  - name: RANCHER_HOSTNAME
-    description: FQDN the Rancher ingress answers on
-    prompt: true
-  - name: RANCHER_INGRESS_CLASS
-    description: Ingress class of the controller already on the cluster
-    default: nginx
+values:
+  files:
+    - values.yaml
 
 components:
   - name: rancher
-    required: true
     charts:
       - name: rancher
-        url: https://releases.rancher.com/server-charts/stable
-        version: 2.15.2
         namespace: cattle-system
+        helmRepository:
+          url: https://releases.rancher.com/server-charts/stable
+          version: 2.16.0
         valuesFiles:
-          - values/rancher.yaml
+          - path: values/rancher.yaml
+            enableTemplating: true
     images:
-      # `zarf dev find-images . --kube-version 1.33.0` renders only the first two.
+      # `zarf dev find-images . --kube-version 1.34.0` renders only the first three.
       # The rest are pulled by Rancher after install, so the agent rewrites them to
       # the Zarf registry and they must be in the package or they ImagePullBackOff.
-      - docker.io/rancher/rancher:v2.15.2
-      - docker.io/rancher/shell:v0.8.2
-      - docker.io/rancher/rancher-webhook:v0.11.3
-      - docker.io/rancher/fleet:v0.16.2
-      - docker.io/rancher/fleet-agent:v0.16.2
-      - docker.io/rancher/remotedialer-proxy:v0.8.2
+      # 2.16 split the server image into rancher-server and the UI assets it serves.
+      - name: docker.io/rancher/rancher-server:v2.16.0
+      - name: docker.io/rancher/rancher-assets:v2.16-20261126T1714Z
+      - name: docker.io/rancher/shell:v0.9.1
+      - name: docker.io/rancher/rancher-webhook:v0.12.1
+      - name: docker.io/rancher/fleet:v0.17.0
+      - name: docker.io/rancher/fleet-agent:v0.17.0
+      - name: docker.io/rancher/remotedialer-proxy:v0.9.1

@@ -4,7 +4,7 @@ apiVersion: colonel-byte.dev/v1alpha1
 kind: PackagePrerequisites
 metadata:
   package: app-rancher-spoke
-  version: 2.15.2
+  version: 2.16.0
   description: >
     Prerequisites for joining this cluster to a hub Rancher: the Zarf registry the
     downstream images are rewritten to. No Kubernetes range is stated: what this
@@ -20,7 +20,7 @@ requires:
 provides:
   capabilities:
     - name: rancher-spoke-agent
-      version: "2.15.2"
+      version: "2.16.0"
   namespaces:
     - cattle-system
     - cattle-fleet-system

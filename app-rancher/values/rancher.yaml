@@ -1,9 +1,9 @@
 ---
-hostname: ###ZARF_VAR_RANCHER_HOSTNAME###
+hostname: {{ .Values.hostname }}
 replicas: 3
 
 ingress:
-  ingressClassName: ###ZARF_VAR_RANCHER_INGRESS_CLASS###
+  ingressClassName: {{ .Values.ingressClass }}
   tls:
     # `secret` needs no cert-manager. Create tls-rancher-ingress (and tls-ca if
     # privateCA) in cattle-system before deploying.

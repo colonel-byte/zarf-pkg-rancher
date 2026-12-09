@@ -27,7 +27,7 @@ GET  /                       -> 404
 GET  /healthz                -> 200
 ```
 
-If you would rather route straight at `zarf-docker-registry.zarf.svc` and accept a writable external surface, give the `registry-proxy` component `only.flavor: nginx` and repoint the two route manifests. One line each.
+If you would rather route straight at `zarf-docker-registry.zarf.svc` and accept a writable external surface, give the `registry-proxy` component `selector.flavor: nginx` and repoint the two route manifests. One line each.
 
 ## Deploy
 
@@ -35,21 +35,21 @@ If you would rather route straight at `zarf-docker-registry.zarf.svc` and accept
 zarf package deploy zarf-package-app-registry-amd64-1.0.0-nginx.tar.zst
 ```
 
-| Variable                 | Flavor             | Meaning                                                |
-| ------------------------ | ------------------ | ------------------------------------------------------ |
-| `REGISTRY_HOSTNAME`      | all                | the FQDN downstream clusters pull from; prompted       |
-| `REGISTRY_INGRESS_CLASS` | nginx              | ingress class of the controller already on the cluster |
-| `REGISTRY_TLS_SECRET`    | nginx              | a TLS secret in `zarf-registry-external`               |
-| `GATEWAY_NAME`           | gateway-api, istio | the `Gateway` to attach to                             |
-| `GATEWAY_NAMESPACE`      | gateway-api, istio | that `Gateway`'s namespace                             |
+| Value              | Flavor             | Meaning                                                           |
+| ------------------ | ------------------ | ----------------------------------------------------------------- |
+| `hostname`         | all                | the FQDN downstream clusters pull from; pass with `--set-values`  |
+| `ingressClass`     | nginx              | ingress class of the controller already on the cluster            |
+| `tlsSecret`        | nginx              | a TLS secret in `zarf-registry-external`                          |
+| `gatewayName`      | gateway-api, istio | the `Gateway` to attach to                                        |
+| `gatewayNamespace` | gateway-api, istio | that `Gateway`'s namespace                                        |
 
-`GATEWAY_NAME` and `GATEWAY_NAMESPACE` default to empty and are not validated, so the Gateway API and Istio flavors will apply an invalid object if you deploy without setting them. For Gateway API, the `Gateway`'s `allowedRoutes` also has to admit the `zarf-registry-external` namespace, which is a change on the `Gateway` rather than here.
+`gatewayName` and `gatewayNamespace` default to empty and are not validated, so the Gateway API and Istio flavors will apply an invalid object if you deploy without setting them. For Gateway API, the `Gateway`'s `allowedRoutes` also has to admit the `zarf-registry-external` namespace, which is a change on the `Gateway` rather than here.
 
 TLS terminates at your router, not at the proxy. The registry speaks plain HTTP by design - `RegistryInfo.KnownPlainHTTP()` returns true for any internal Zarf registry without mTLS, and the chart's `tlsSecretName` value is vestigial, used only to name a service port.
 
 ## Afterwards
 
-Point Rancher's `systemDefaultRegistry` at `REGISTRY_HOSTNAME`, and give the clusters Rancher provisions the Zarf pull credentials (`zarf tools get-creds`) plus trust for the certificate your router serves. Rancher can distribute that as `registries.yaml` through the RKE2/K3s cluster spec, which is what makes the arrangement self-contained.
+Point Rancher's `systemDefaultRegistry` at `hostname`, and give the clusters Rancher provisions the Zarf pull credentials (`zarf tools get-creds`) plus trust for the certificate your router serves. Rancher can distribute that as `registries.yaml` through the RKE2/K3s cluster spec, which is what makes the arrangement self-contained.
 
 ## Two things worth knowing
 
@@ -59,4 +59,4 @@ nginx resolves its upstream once at startup, so the proxy needs a restart if the
 
 ## What it requires
 
-[`docs/prerequisites.yaml`](docs/prerequisites.yaml) states the `init` package, because that is what deploys the registry this fronts. What it cannot state is the router each flavor needs: `requires` permits only `kubernetes`, `fluxcd`, `storage` and `packages`, and CRDs are requirable only under `fluxcd`. Worse, `documentation:` is package-level, so all three flavors ship the same document. Check the router by hand.
+[`docs/prerequisites.yaml`](docs/prerequisites.yaml) states the `init` package, because that is what deploys the registry this fronts. What it cannot state is the router each flavor needs: `requires` permits only `kubernetes`, `fluxcd`, `storage` and `packages`, and CRDs are requirable only under `fluxcd`. Worse, `attachments:` is package-level, so all three flavors ship the same document. Check the router by hand.

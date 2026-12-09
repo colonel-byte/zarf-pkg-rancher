@@ -5,7 +5,7 @@ apiVersion: colonel-byte.dev/v1alpha1
 kind: PackagePrerequisites
 metadata:
   package: mirror-rancher-cloudprovider
-  version: 2.15.2
+  version: 2.16.0
   description: >
     Mirrors images only; it deploys no workload. It needs the Zarf registry to
     push into and nothing else of the cluster.
@@ -18,4 +18,4 @@ requires:
 provides:
   capabilities:
     - name: rancher-downstream-cloudprovider
-      version: "2.15.2"
+      version: "2.16.0"

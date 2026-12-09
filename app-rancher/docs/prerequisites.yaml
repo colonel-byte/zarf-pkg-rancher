@@ -4,18 +4,18 @@ apiVersion: colonel-byte.dev/v1alpha1
 kind: PackagePrerequisites
 metadata:
   package: app-rancher
-  version: 2.15.2
+  version: 2.16.0
   description: >
     Prerequisites for the Rancher management server: the Kubernetes ceiling its
     chart enforces, and the Zarf registry its images are rewritten to.
 
 requires:
   kubernetes:
-    # The rancher 2.15.2 chart declares kubeVersion: < 1.37.0-0, so Helm itself
+    # The rancher 2.16.0 chart declares kubeVersion: < 1.38.0-0, so Helm itself
     # refuses to install above this. The supported floor is in the SUSE support
     # matrix and is not stated here: one comparator and one version is all that
     # gets evaluated, and the ceiling is the one the chart enforces.
-    version: "<1.37.0"
+    version: "<1.38.0"
   packages:
     # Zarf's registry and agent. `zarf package list` reports this as `init`.
     - name: init
@@ -23,7 +23,7 @@ requires:
 provides:
   capabilities:
     - name: rancher-management-server
-      version: "2.15.2"
+      version: "2.16.0"
   crds:
     - clusters.management.cattle.io
     - projects.management.cattle.io
